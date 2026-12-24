@@ -242,7 +242,11 @@ async function main() {
   if (!Number.isFinite(lockTimeoutMs) || lockTimeoutMs < 1_000) fail('INVALID_ARGUMENT', '--lock-timeout-ms must be at least 1000');
 
   const appJson = readJson(path.join(project, 'app.json'), 'app.json');
-  const appProfile = readJson(path.join(project, 'release', 'app-profile.json'), 'release/app-profile.json');
+  const canonicalAppProfilePath = path.join(project, 'release', 'reports', 'app-profile.json');
+  const legacyAppProfilePath = path.join(project, 'release', 'app-profile.json');
+  const appProfilePath = fs.existsSync(canonicalAppProfilePath) ? canonicalAppProfilePath : legacyAppProfilePath;
+  const appProfileLabel = fs.existsSync(canonicalAppProfilePath) ? 'release/reports/app-profile.json' : 'release/app-profile.json';
+  const appProfile = readJson(appProfilePath, appProfileLabel);
   const publisher = readJson(path.join(site, 'policy-templates', 'publisher-profile.json'), 'publisher profile');
   const expo = appJson?.expo;
   const name = requiredText(expo?.name, 'expo.name');
